@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaxsavitMods — моды для Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090914;--card:#17152bbb;--neon:#9333ea;--acc:#22d3ee;--text:#f3f1ff}
+:root.light{--bg:#eeebfa;--card:#ffffffcc;--acc:#0e7490;--text:#17152b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 'Exo 2',system-ui,sans-serif}
+canvas{position:fixed;inset:0;z-index:-1}
+a{color:inherit}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 4%;background:var(--card);backdrop-filter:blur(14px);border-bottom:1px solid var(--neon);box-shadow:0 0 18px #9333ea66}
+.logo{font:700 18px Unbounded,sans-serif;text-decoration:none;margin-right:auto}
+.logo::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;background:var(--acc);box-shadow:5px 5px var(--neon)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+button,.btn,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid #9333ea88;border-radius:10px;padding:9px 14px}
+button,.btn{cursor:pointer;text-decoration:none;text-align:center;transition:box-shadow .2s,transform .2s}
+button:hover,.btn:hover{box-shadow:0 0 18px var(--acc);transform:translateY(-2px)}
+:focus-visible{outline:2px solid var(--acc)}
+.main,[aria-pressed=true]{background:linear-gradient(100deg,#9333ea,#0e7490);color:#fff}
+option{background:#17152b;color:#fff}
+#burger{display:none}
+main,footer{max-width:1100px;margin:auto;padding:24px 4%}
+.hero{text-align:center;padding:70px 0 50px}
+h1{font:700 clamp(30px,8vw,76px)/1.1 Unbounded,sans-serif;margin:0;text-shadow:0 0 30px var(--neon)}
+h2{font-family:Unbounded,sans-serif;border-bottom:2px solid;border-image:linear-gradient(90deg,var(--neon),var(--acc),#0000) 1;padding-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.row input{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card,.glass{background:var(--card);backdrop-filter:blur(12px);border:1px solid #9333ea66;border-radius:16px;padding:16px}
+.card{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere;transition:box-shadow .2s}
+.card:hover{box-shadow:0 0 24px #9333ea99}
+.card h3,.card p{margin:0}
+.pic{aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:10px;background:linear-gradient(135deg,#9333ea,#22d3ee)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.acts>:first-child{flex:1}
+.reveal{opacity:0;translate:0 24px;transition:opacity .6s,translate .6s}
+.reveal.in{opacity:1;translate:0}
+dialog{max-width:520px;width:92%;background:#17152b;color:#fff;border:1px solid var(--acc);border-radius:16px;white-space:pre-line;overflow-wrap:anywhere}
+dialog button{color:#fff}
+dialog::backdrop{background:#000a}
+footer{text-align:center;border-top:1px solid var(--neon)}
+@media(max-width:760px){#burger{display:block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;translate:0}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header>
+<a class="logo" href="#top">MaxsavitMods</a>
+<button id="theme" aria-label="Сменить тему">🌙</button>
+<button id="burger" aria-label="Меню">☰</button>
+<nav id="menu">
+<a class="btn" href="#top">Главная</a>
+<a class="btn" href="#catalog" data-type="Мод">Моды</a>
+<a class="btn" href="#catalog" data-type="Ресурс-пак">Ресурс-паки</a>
+<a class="btn" href="#catalog" data-type="Текстуры">Текстуры</a>
+<a class="btn" href="#about">О проекте</a>
+<a class="btn discord" href="#">Discord</a>
+</nav>
+</header>
+<main id="top">
+<section class="hero">
+<h1>MAXSAVITMODS</h1>
+<p><b>Твоя Minecraft-игра — твои правила.</b></p>
+<p>Открывай новые возможности Minecraft вместе с эксклюзивными модами, красивыми текстурами и уникальными ресурс-паками.</p>
+<div class="row"><a class="btn main" href="#catalog" data-type="Мод">Скачать моды</a><a class="btn" href="#catalog" data-type="">Смотреть каталог</a><a class="btn discord" href="#">Наш Discord</a></div>
+<p id="stats" class="glass" hidden></p>
+</section>
+<section id="catalog">
+<h2>Каталог</h2>
+<div class="row">
+<input id="search" type="search" placeholder="🔍 Поиск по названию" aria-label="Поиск">
+<select id="type" aria-label="Тип"><option value="">Все типы</option><option>Мод</option><option>Ресурс-пак</option><option>Текстуры</option><option>Дополнение</option><option>Фото</option></select>
+<select id="ver" aria-label="Версия"><option value="">Все версии</option></select>
+<select id="loader" aria-label="Загрузчик"><option value="">Все загрузчики</option><option>Fabric</option><option>Forge</option><option>NeoForge</option></select>
+</div>
+<div class="row" id="tabs"><button data-tab="all" aria-pressed="true">Всё</button><button data-tab="top">🏆 Популярное</button><button data-tab="new">🆕 Новинки</button><button data-tab="fav">⭐ Избранное</button></div>
+<p id="status" class="glass" role="status">Загружаю каталог…</p>
+<div class="grid" id="grid"></div>
+</section>
+<section id="about" class="reveal"><h2>О проекте</h2><p class="glass">MaxsavitMods — каталог модов, ресурс-паков и текстур для Minecraft. Проект не связан с Mojang и Microsoft.</p></section>
+</main>
+<footer>
+<a class="logo" href="#top">MaxsavitMods</a>
+<p>© 2026 MaxsavitMods</p>
+<div class="row"><a class="btn" id="contact" href="#">Контакты</a><a class="btn discord" href="#">Discord</a><a class="btn" id="tg" href="#">Telegram</a><button id="privacy">Политика конфиденциальности</button><a class="btn" href="#top">↑ Наверх</a></div>
+</footer>
+<dialog id="box"><div id="info"></div><form method="dialog"><button>Закрыть</button></form></dialog>
+<script>
+// ВПИШИ СВОИ ССЫЛКИ между кавычками
+const DISCORD = '';
+const TELEGRAM = '';
+const CONTACT = ''; // например mailto:почта@example.com
+
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const el = (parent, tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.append(e);
+  return e;
+};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+function show(text) { $('#info').textContent = text; $('#box').showModal(); }
+
+function link(selector, url) {
+  $$(selector).forEach(a => {
+    if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+    else a.onclick = e => { e.preventDefault(); show('Ссылка скоро появится.'); };
+  });
+}
+link('.discord', DISCORD); link('#tg', TELEGRAM); link('#contact', CONTACT);
+$('#privacy').onclick = () => show('Сайт не просит регистрацию и сам не собирает личные данные. Избранное и тема хранятся только в твоём браузере. Сайт размещён на GitHub, шрифты загружаются из Google Fonts: эти сервисы могут видеть твой IP-адрес.');
+
+document.documentElement.classList.toggle('light', store.get('theme') === 'light');
+$('#theme').onclick = () => store.set('theme', document.documentElement.classList.toggle('light') ? 'light' : 'dark');
+$('#burger').onclick = () => $('#menu').classList.toggle('open');
+
+const seen = new IntersectionObserver(list => list.forEach(x => x.isIntersecting && x.target.classList.add('in')));
+$$('.reveal').forEach(x => seen.observe(x));
+
+let items = [], tab = 'all', favs = [];
+try { favs = JSON.parse(store.get('favs')) || []; } catch (e) {}
+
+function render() {
+  const q = $('#search').value.trim().toLowerCase(), type = $('#type').value, ver = $('#ver').value, loader = $('#loader').value.toLowerCase();
+  const list = items.filter(i => i.title.toLowerCase().includes(q) && (!type || i.type === type) &&
+    (!ver || i.vers.includes(ver)) && (!loader || i.loaders.some(l => l.toLowerCase() === loader)) && (tab !== 'fav' || favs.includes(i.id)));
+  list.sort(tab === 'top' ? (a, b) => b.count - a.count : (a, b) => b.date.localeCompare(a.date));
+  $('#grid').textContent = '';
+  for (const i of list) {
+    const card = el($('#grid'), 'article', '', 'card reveal');
+    if (i.pic) { const img = el(card, 'img', '', 'pic'); img.src = i.pic; img.alt = i.title; img.loading = 'lazy'; }
+    else el(card, 'div', '', 'pic');
+    el(card, 'h3', i.title);
+    el(card, 'p', i.text.slice(0, 100) + (i.text.length > 100 ? '…' : ''));
+    const meta = [i.type, ...i.vers, ...i.loaders].join(', ');
+    el(card, 'small', meta);
+    el(card, 'small', `Скачиваний: ${i.count} · ${(i.size / 1048576).toFixed(1)} МБ`);
+    const acts = el(card, 'div', '', 'acts');
+    const get = el(acts, 'a', 'Скачать', 'btn main'); get.href = i.url;
+    el(acts, 'button', 'Подробнее').onclick = () => show(`${i.title}\n${meta}\nФайл: ${i.file}\n\n${i.text || 'Описания пока нет.'}`);
+    const star = el(acts, 'button', favs.includes(i.id) ? '★' : '☆');
+    star.setAttribute('aria-label', 'Избранное');
+    star.onclick = () => {
+      favs = favs.includes(i.id) ? favs.filter(x => x !== i.id) : [...favs, i.id];
+      store.set('favs', JSON.stringify(favs));
+      render();
+    };
+    seen.observe(card);
+  }
+  if (items.length) {
+    $('#status').hidden = list.length > 0;
+    $('#status').textContent = 'Ничего не найдено.';
+  }
+}
+['#search', '#type', '#ver', '#loader'].forEach(s => $(s).oninput = render);
+function setTab(name) {
+  tab = name;
+  $$('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === name));
+  render();
+}
+$$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$$('[data-type]').forEach(a => a.addEventListener('click', () => {
+  $('#type').value = a.dataset.type;
+  $('#menu').classList.remove('open');
+  setTab('all');
+}));
+
+// В описании релиза: строки «Тип:», «Версия:», «Загрузчик:»
+function parse(release) {
+  let text = release.body || '';
+  const take = key => {
+    const re = new RegExp('^\\s*' + key + '\\s*:(.*)$', 'im'), m = text.match(re);
+    text = text.replace(re, '');
+    return m ? m[1].split(/[,/]/).map(s => s.trim()).filter(Boolean) : [];
+  };
+  return { type: take('тип')[0], vers: take('версия'), loaders: take('загрузчик'), text: text.trim() };
+}
+
+async function load() {
+  try {
+    if (!location.hostname.endsWith('.github.io')) throw new Error('Каталог заработает, когда сайт будет открыт через GitHub Pages.');
+    const repo = location.pathname.split('/')[1] || location.hostname;
+    const res = await fetch(`https://api.github.com/repos/${location.hostname.split('.')[0]}/${repo}/releases?per_page=100`);
+    if (!res.ok) throw new Error('GitHub сейчас не отдаёт список. Обнови страницу через час.');
+    for (const r of await res.json()) {
+      if (r.draft) continue;
+      const info = parse(r), isPic = a => /\.(png|jpe?g|gif|webp)$/i.test(a.name);
+      const pics = r.assets.filter(isPic), files = r.assets.filter(a => !isPic(a));
+      for (const a of files.length ? files : pics) {
+        const auto = !files.length ? 'Фото' : /\.jar$/i.test(a.name) ? 'Мод' : /\.(zip|mcpack)$/i.test(a.name) ? 'Ресурс-пак' : 'Дополнение';
+        items.push({ ...info, type: info.type || auto, id: a.id, file: a.name,
+          title: files.length === 1 && r.name ? r.name : a.name,
+          pic: files.length ? pics[0]?.browser_download_url : a.browser_download_url,
+          url: a.browser_download_url, count: a.download_count, size: a.size, date: a.created_at });
+      }
+    }
+    [...new Set(items.flatMap(i => i.vers))].sort().reverse().forEach(v => el($('#ver'), 'option', v));
+    $('#stats').textContent = `📊 Файлов: ${items.length} · Скачиваний: ${items.reduce((s, i) => s + i.count, 0)}`;
+    $('#stats').hidden = false;
+    if (items.length) render(); else $('#status').textContent = 'Файлов пока нет. Добавь первый релиз.';
+  } catch (e) {
+    $('#status').textContent = e.message;
+  }
+}
+load();
+
+const c = $('#fx'), g = c.getContext('2d');
+const dots = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: .0002 + Math.random() * .0006 }));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function draw() {
+  c.width = innerWidth; c.height = innerHeight;
+  g.fillStyle = '#9333ea99';
+  for (const d of dots) {
+    d.y = (d.y - d.v + 1) % 1;
+    g.fillRect(d.x * c.width, d.y * c.height, 3, 3);
+  }
+  if (!still) requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
